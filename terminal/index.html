@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMT://TERMINAL — мониторинг мировых рынков</title>
+<meta name="description" content="Терминальный дашборд мировых рынков: индексы, тепловая карта, ширина рынка, лента, график акции, секторы, металлы, часы сессий. Полностью офлайн.">
+<!-- иконка встроена, чтобы браузер не запрашивал favicon.ico по file:// -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' text-anchor='middle' fill='%23f5a623'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/terminal.css">
+</head>
+<body>
+
+<!-- ================================ шапка ================================ -->
+<header id="topbar"></header>
+
+<!-- ============================== лента цен ============================== -->
+<div id="tape">
+  <div class="tape-lbl">ЛЕНТА ❚❚</div>
+  <div class="tape-track" id="tape-track"></div>
+</div>
+
+<!-- ============================ рабочее поле ============================ -->
+<main id="canvas"></main>
+
+<!-- ============================ служебные слои ============================ -->
+<div id="launcher"></div>
+<div id="status"></div>
+
+<noscript>
+  <div style="padding:20px;color:#d6e2d6;font-family:monospace">
+    Терминал требует включённого JavaScript. Данные всё равно локальные — сеть не используется.
+  </div>
+</noscript>
+
+<script src="assets/js/util.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/canvas.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/widgets.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

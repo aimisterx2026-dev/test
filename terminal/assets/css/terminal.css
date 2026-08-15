@@ -1,0 +1,278 @@
+/* =========================================================================
+   GMT://TERMINAL — терминальный дашборд. Оформление.
+   Зависимостей нет: только системные моноширинные шрифты.
+   ========================================================================= */
+
+:root{
+  --bg:#000000;
+  --canvas:#050705;
+  --panel:#0a0d0a;
+  --panel-hd:#0f140f;
+  --line:#1e2a1e;
+  --line-soft:#151d15;
+  --ink:#d6e2d6;
+  --ink-2:#8fa08f;
+  --muted:#5f705f;
+  --up:#22c37e;
+  --up-dim:#0f6b45;
+  --down:#e2483d;
+  --down-dim:#7d2018;
+  --flat:#7b8a7b;
+  --accent:#f5a623;
+  --accent-2:#38bdf8;
+  --warn:#f5a623;
+  --grid:#121a12;
+  --shadow:0 10px 34px rgba(0,0,0,.75);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"JetBrains Mono","Cascadia Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --fs:12px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--mono); font-size:var(--fs); line-height:1.35;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+button,input,select{font:inherit; color:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#070a07}
+::-webkit-scrollbar-thumb{background:#1d271d;border:2px solid #070a07;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#2b382b}
+
+/* ------------------------------- шапка ------------------------------- */
+#topbar{
+  display:flex; align-items:stretch; gap:0; height:34px;
+  background:#000; border-bottom:1px solid var(--line);
+  white-space:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+}
+#topbar::-webkit-scrollbar{height:0}
+#topbar > *{flex:0 0 auto}
+.tb-brand{
+  display:flex; align-items:center; padding:0 14px; font-weight:700; letter-spacing:.06em;
+  color:var(--accent); background:#0a0a0a; border-right:1px solid var(--line);
+}
+.tb-cell{display:flex; align-items:center; gap:8px; padding:0 14px; border-right:1px solid var(--line-soft); color:var(--ink-2)}
+.tb-cell b{color:var(--ink); font-weight:600}
+.tb-badge{
+  display:flex; align-items:center; padding:0 12px; margin:5px 10px; border-radius:2px;
+  background:var(--accent); color:#000; font-weight:700; letter-spacing:.05em; font-size:11px;
+}
+.tb-spacer{flex:1; min-width:8px}
+.tb-btn{
+  display:flex; align-items:center; padding:0 12px; background:transparent; border:0;
+  border-left:1px solid var(--line-soft); color:var(--ink-2); cursor:pointer; letter-spacing:.04em;
+}
+.tb-btn:hover{background:#111a11; color:var(--ink)}
+.tb-btn.on{background:var(--up-dim); color:#dffbe9}
+.tb-btn.alert{color:var(--accent)}
+
+/* -------------------------------- лента -------------------------------- */
+#tape{
+  display:flex; align-items:center; height:30px; gap:0;
+  background:#040604; border-bottom:1px solid var(--line); overflow:hidden;
+}
+.tape-lbl{
+  display:flex; align-items:center; gap:8px; padding:0 12px; height:100%;
+  color:var(--accent); border-right:1px solid var(--line); background:#070a07;
+}
+.tape-track{display:flex; align-items:center; gap:0; overflow-x:auto; overflow-y:hidden; flex:1; scrollbar-width:none}
+.tape-track::-webkit-scrollbar{height:0}
+.tape-strip{display:flex; align-items:center; gap:0}
+.tape-strip > *{flex:0 0 auto}
+.tape-item{display:flex; align-items:center; gap:8px; padding:0 16px; border-right:1px solid var(--line-soft); height:30px; white-space:nowrap}
+.tape-item .s{color:var(--ink-2)}
+.tape-item .p{color:var(--ink); font-weight:600}
+.tape-item .c.up{color:var(--up)} .tape-item .c.down{color:var(--down)} .tape-item .c.flat{color:var(--flat)}
+.tape-item .st{color:var(--muted); font-size:11px}
+
+/* ------------------------------- канвас ------------------------------- */
+#canvas{
+  position:relative; height:calc(100vh - 64px); overflow:auto; background:
+    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 24px,
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 100%,
+    var(--canvas);
+}
+#canvas.dragging{cursor:grabbing; user-select:none}
+
+.panel{
+  position:absolute; display:flex; flex-direction:column; min-width:240px; min-height:90px;
+  background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow);
+}
+.panel.focus{border-color:#2f4a33}
+.panel.min{height:auto !important; min-height:0}
+.panel.min .p-body{display:none}
+.panel.pinned .p-hd{cursor:default}
+
+.p-hd{
+  display:flex; align-items:center; gap:10px; height:26px; padding:0 6px 0 0;
+  background:var(--panel-hd); border-bottom:1px solid var(--line); cursor:grab; user-select:none;
+}
+.p-num{
+  display:flex; align-items:center; padding:0 7px; height:100%; background:#16211a;
+  color:var(--accent); font-weight:700; border-right:1px solid var(--line);
+}
+.p-title{color:var(--ink); font-weight:600; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.p-as{color:var(--muted); font-size:11px; white-space:nowrap; overflow:hidden}
+.p-sp{flex:1}
+.p-btn{
+  width:20px; height:18px; display:flex; align-items:center; justify-content:center;
+  background:transparent; border:0; color:var(--muted); cursor:pointer; border-radius:2px;
+}
+.p-btn:hover{background:#1b261b; color:var(--ink)}
+.p-btn.on{color:var(--accent)}
+.p-body{flex:1; overflow:auto; padding:10px 12px 12px; min-height:0}
+.p-grip{
+  position:absolute; right:0; bottom:0; width:14px; height:14px; cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 50%,var(--line) 50%,var(--line) 62%,transparent 62%,transparent 74%,var(--line) 74%,var(--line) 86%,transparent 86%);
+}
+
+/* ------------------------------ типовое ------------------------------ */
+.demo-tag{
+  display:inline-block; padding:2px 8px; margin-bottom:8px; border:1px solid var(--accent);
+  color:var(--accent); font-size:10px; letter-spacing:.08em;
+}
+.hint{color:var(--muted); font-size:11px; margin:0 0 8px}
+.row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.chip{
+  padding:2px 9px; background:#101710; border:1px solid var(--line); color:var(--ink-2);
+  cursor:pointer; font-size:11px; letter-spacing:.03em;
+}
+.chip:hover{color:var(--ink); border-color:#2b3b2b}
+.chip.on{background:#17301f; border-color:#2f6a45; color:#c8f7dd}
+.chip.accent.on{background:#3a2a08; border-color:var(--accent); color:var(--accent)}
+.inp{
+  background:#080b08; border:1px solid var(--line); color:var(--ink); padding:3px 8px; min-width:120px;
+}
+.inp::placeholder{color:var(--muted)}
+.inp:focus{outline:none; border-color:#2f6a45}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+.mut{color:var(--muted)} .ink2{color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------------------------- стат-плитки ---------------------------- */
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px}
+.stat{border:1px solid var(--line); background:#080b08; padding:8px 10px}
+.stat .k{color:var(--muted); font-size:10px; letter-spacing:.06em; text-transform:uppercase}
+.stat .v{font-size:20px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums}
+.stat .s{color:var(--muted); font-size:10px}
+.adbar{display:flex; height:8px; margin-top:10px; border:1px solid var(--line)}
+.adbar i{display:block; height:100%}
+.adbar i.a{background:var(--up)} .adbar i.d{background:var(--down)} .adbar i.u{background:#3b463b}
+
+/* ------------------------------ heatmap ------------------------------ */
+.hm-groups{display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; min-height:210px}
+.hm-group{flex:1 1 260px; min-width:230px; border:1px solid var(--line); display:flex; flex-direction:column; min-height:0}
+.hm-ghd{display:flex; justify-content:space-between; padding:3px 8px; background:#0e150e; border-bottom:1px solid var(--line); color:var(--ink-2); font-size:11px; letter-spacing:.05em}
+.hm-box{position:relative; flex:1; min-height:180px; overflow:hidden}
+.hm-tile{
+  position:absolute; overflow:hidden; padding:5px 6px; border:1px solid rgba(0,0,0,.55);
+  cursor:default; transition:filter .1s;
+}
+.hm-tile:hover{filter:brightness(1.28)}
+.hm-tile .t{font-weight:700; font-size:11px; letter-spacing:.03em}
+.hm-tile .n{font-size:10px; opacity:.82; line-height:1.15}
+.hm-tile .p{font-size:11px; font-variant-numeric:tabular-nums; margin-top:2px}
+.hm-tile .c{font-size:11px; font-variant-numeric:tabular-nums; font-weight:600}
+.hm-legend{display:flex; align-items:center; gap:6px; color:var(--muted); font-size:11px; flex-wrap:wrap}
+.hm-legend i{width:10px; height:10px; display:inline-block; border:1px solid rgba(0,0,0,.5)}
+
+/* -------------------------------- wire -------------------------------- */
+.wire{display:flex; flex-direction:column; gap:0; margin-top:8px}
+.wire-item{display:grid; grid-template-columns:64px 92px 8px 1fr; gap:8px; padding:6px 0; border-bottom:1px solid var(--line-soft)}
+.wire-item:hover{background:#0c110c}
+.wire-item .tm{color:var(--muted); font-variant-numeric:tabular-nums}
+.wire-item .tg{color:var(--accent-2); font-size:11px}
+.wire-item .dot{width:4px; background:var(--line); margin-top:3px; height:calc(100% - 6px)}
+.wire-item.unread .dot{background:var(--accent)}
+.wire-item .hl{color:var(--ink)}
+.wire-item .src{color:var(--muted); font-size:10px}
+.wire-note{border:1px solid var(--accent); color:var(--accent); padding:6px 8px; font-size:11px; margin:8px 0}
+
+/* ------------------------------- таблицы ------------------------------- */
+table.t{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+table.t th{
+  text-align:right; padding:5px 8px; color:var(--muted); font-weight:600; font-size:10px;
+  letter-spacing:.06em; border-bottom:1px solid var(--line); text-transform:uppercase;
+}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{text-align:right; padding:5px 8px; border-bottom:1px solid var(--line-soft)}
+table.t tr:hover td{background:#0c110c}
+table.t td .sym{color:var(--ink); font-weight:600}
+table.t td .nm{color:var(--muted); font-size:10px}
+
+/* -------------------------------- часы -------------------------------- */
+.clocks{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px}
+.clock{border:1px solid var(--line); background:#080b08; padding:8px 10px}
+.clock .c-hd{display:flex; justify-content:space-between; align-items:center; color:var(--ink-2)}
+.clock .c-t{font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px}
+.clock .c-s{font-size:10px; color:var(--muted); display:flex; align-items:center; gap:6px; margin-top:3px}
+.clock .c-s i{width:7px; height:7px; border-radius:50%; background:var(--flat)}
+.clock.open .c-s i{background:var(--up); box-shadow:0 0 6px var(--up)}
+.clock.pre .c-s i{background:var(--accent)}
+.clock .c-bar{height:4px; background:#141c14; margin-top:7px}
+.clock .c-bar i{display:block; height:100%; background:var(--up-dim)}
+
+/* ------------------------------- графики ------------------------------- */
+.chart-wrap{position:relative}
+svg.chart{width:100%; height:auto; display:block; overflow:visible; touch-action:none}
+svg.chart .gl{stroke:var(--grid); stroke-width:1}
+svg.chart .ax{stroke:var(--line); stroke-width:1}
+svg.chart .lbl{fill:var(--muted); font-size:9.5px; font-family:var(--mono)}
+svg.chart .lbl.v{fill:var(--ink)}
+svg.chart .ln{fill:none; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round}
+svg.chart .cross{stroke:#39513c; stroke-width:1; stroke-dasharray:3 3}
+.spark{width:104px; height:24px; display:block}
+.ohlc{display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; margin-bottom:8px}
+.ohlc .big{font-size:22px; font-weight:700; font-variant-numeric:tabular-nums}
+.ohlc .kv{color:var(--muted)}
+.ohlc .kv b{color:var(--ink-2); font-weight:600; font-variant-numeric:tabular-nums}
+
+/* ------------------------------- тултип ------------------------------- */
+#tip{
+  position:fixed; z-index:9999; pointer-events:none; opacity:0; transform:translate(-50%,-115%);
+  background:#0c120c; border:1px solid #2c3d2c; padding:6px 9px; font-size:11px; white-space:nowrap;
+  box-shadow:var(--shadow); transition:opacity .07s; color:var(--ink);
+}
+#tip .k{color:var(--muted)}
+
+/* -------------------------------- лаунчер -------------------------------- */
+#launcher{
+  position:absolute; z-index:9998; background:var(--panel); border:1px solid #2b3b2b; box-shadow:var(--shadow);
+  min-width:230px; display:none;
+}
+#launcher.open{display:block}
+#launcher .lh{padding:5px 10px; background:var(--panel-hd); border-bottom:1px solid var(--line); color:var(--muted); font-size:10px; letter-spacing:.08em}
+#launcher button{
+  display:flex; width:100%; gap:8px; align-items:center; padding:6px 10px; background:transparent;
+  border:0; border-bottom:1px solid var(--line-soft); color:var(--ink-2); cursor:pointer; text-align:left;
+}
+#launcher button:hover{background:#131b13; color:var(--ink)}
+#launcher button .n{color:var(--accent); width:18px}
+#launcher .empty{padding:10px; color:var(--muted)}
+
+/* ------------------------------- статусбар ------------------------------- */
+#status{
+  position:fixed; left:0; right:0; bottom:0; height:0; overflow:visible; pointer-events:none; z-index:9997;
+}
+.toast{
+  position:absolute; right:14px; bottom:14px; background:#0c120c; border:1px solid var(--accent);
+  color:var(--accent); padding:8px 12px; box-shadow:var(--shadow); max-width:420px; white-space:pre-wrap;
+}
+
+/* ------------------------------- адаптив ------------------------------- */
+body.flow #canvas{overflow-y:auto; background:var(--canvas)}
+body.flow .panel{
+  position:static !important; width:auto !important; height:auto !important;
+  margin:0 0 10px; box-shadow:none;
+}
+body.flow .panel .p-grip{display:none}
+body.flow #canvas{padding:10px}
+body.flow .panel.closed{display:none}
+.panel.closed{display:none}
+
+@media print{
+  body{overflow:visible}
+  #topbar,#tape,#launcher,.p-grip{display:none}
+  #canvas{height:auto; overflow:visible}
+}

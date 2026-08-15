@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дашборд</title>
+
+<!-- ===================================================================
+     УНИВЕРСАЛЬНЫЙ ШАБЛОН ДАШБОРДА  —  один файл, без интернета и сборки.
+     Редактируется РОВНО ОДИН блок: <script id="dashboard-data">.
+     Всё остальное — движок: не трогать.
+     =================================================================== -->
+
+<style>
+:root{
+  color-scheme: light;
+  --surface-1:#fcfcfb; --surface-2:#f2f1ed; --page:#f9f9f7;
+  --text-1:#0b0b0b; --text-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  --series-5:#e87ba4; --series-6:#008300; --series-7:#4a3aa7; --series-8:#e34948;
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --up:#006300; --down:#d03b3b;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --surface-1:#1a1a19; --surface-2:#232322; --page:#0d0d0d;
+    --text-1:#ffffff; --text-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --series-5:#d55181; --series-6:#008300; --series-7:#9085e9; --series-8:#e66767;
+    --up:#0ca30c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface-1:#1a1a19; --surface-2:#232322; --page:#0d0d0d;
+  --text-1:#ffffff; --text-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+  --series-5:#d55181; --series-6:#008300; --series-7:#9085e9; --series-8:#e66767;
+  --up:#0ca30c;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--page); color:var(--text-1);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.page{max-width:1240px; margin:0 auto; padding:28px 20px 56px}
+
+/* --- шапка --- */
+.head{display:flex; gap:20px; align-items:flex-start; justify-content:space-between; margin-bottom:22px}
+.head h1{margin:0 0 6px; font-size:28px; line-height:1.2; letter-spacing:-.02em}
+.head p{margin:0; color:var(--text-2); max-width:70ch}
+.head .meta{margin-top:8px; font-size:13px; color:var(--muted)}
+.themebtn{
+  border:1px solid var(--border); background:var(--surface-1); color:var(--text-2);
+  border-radius:999px; padding:7px 14px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap;
+}
+.themebtn:hover{color:var(--text-1)}
+
+/* --- сетка --- */
+.grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px}
+.card{
+  grid-column:span 12; background:var(--surface-1); border:1px solid var(--border);
+  border-radius:var(--radius); padding:18px 20px; min-width:0;
+}
+.span-3{grid-column:span 3} .span-4{grid-column:span 4} .span-6{grid-column:span 6}
+.span-8{grid-column:span 8} .span-12{grid-column:span 12}
+@media (max-width:900px){
+  .span-3,.span-4,.span-6,.span-8{grid-column:span 6}
+}
+@media (max-width:620px){
+  .span-3,.span-4,.span-6,.span-8{grid-column:span 12}
+  .page{padding:18px 12px 40px}
+}
+
+.card h2{margin:0 0 2px; font-size:16px; letter-spacing:-.01em}
+.card .sub{margin:0 0 14px; font-size:13px; color:var(--text-2)}
+.note{margin:12px 0 0; font-size:12px; color:var(--muted)}
+
+/* --- hero --- */
+.hero{display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 28px}
+.hero .label{font-size:13px; color:var(--text-2); width:100%}
+.hero .val{font-size:56px; font-weight:600; line-height:1; letter-spacing:-.03em}
+.hero .unit{font-size:22px; font-weight:500; color:var(--text-2); margin-left:6px}
+.hero .cap{color:var(--text-2); font-size:14px; max-width:52ch; flex:1 1 260px}
+
+/* --- KPI --- */
+.kpi .label{font-size:13px; color:var(--text-2)}
+.kpi .val{font-size:30px; font-weight:600; letter-spacing:-.02em; margin-top:4px}
+.kpi .val .unit{font-size:15px; font-weight:500; color:var(--text-2); margin-left:4px}
+.kpi .row{display:flex; align-items:center; gap:10px; margin-top:8px; min-height:26px}
+.delta{font-size:13px; font-weight:600; white-space:nowrap}
+.delta.up{color:var(--up)} .delta.down{color:var(--down)} .delta.flat{color:var(--muted)}
+.delta .per{font-weight:400; color:var(--muted)}
+.spark{flex:1; min-width:60px; height:26px}
+
+/* --- легенда --- */
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin:0 0 10px; font-size:13px; color:var(--text-2)}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+.legend i{width:10px; height:10px; border-radius:3px; background:var(--c); display:inline-block}
+
+/* --- svg --- */
+svg.chart{width:100%; height:auto; display:block; overflow:visible}
+.mark{fill:var(--c)}
+.area{fill:var(--c); opacity:.10}
+.lin{fill:none; stroke:var(--c); stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.dot{fill:var(--c); stroke:var(--surface-1); stroke-width:2}
+.gridline{stroke:var(--grid); stroke-width:1}
+.baseline{stroke:var(--axis); stroke-width:1}
+.tick{fill:var(--muted); font-size:11px; font-variant-numeric:tabular-nums}
+.cat{fill:var(--text-2); font-size:12px}
+.vlab{fill:var(--text-1); font-size:12px; font-weight:600}
+.hit{fill:transparent; cursor:default}
+.cross{stroke:var(--axis); stroke-width:1}
+
+/* --- шкалы --- */
+.meter{margin:0 0 14px}
+.meter:last-child{margin-bottom:0}
+.meter .top{display:flex; justify-content:space-between; gap:12px; font-size:13px; margin-bottom:6px}
+.meter .top b{font-variant-numeric:tabular-nums}
+.meter .track{height:10px; border-radius:5px; background:color-mix(in oklab, var(--c) 18%, var(--surface-1)); overflow:hidden}
+.meter .fill{height:100%; border-radius:5px; background:var(--c)}
+.st{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2)}
+.st i{width:8px; height:8px; border-radius:50%; background:var(--c)}
+
+/* --- таблица --- */
+table{width:100%; border-collapse:collapse; font-size:14px}
+th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--border)}
+th{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:none}
+.wrap-x{overflow-x:auto}
+
+/* --- таймлайн --- */
+.tl{list-style:none; margin:0; padding:0 0 0 22px; border-left:2px solid var(--grid)}
+.tl li{position:relative; padding:0 0 18px 4px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:""; position:absolute; left:-29px; top:5px; width:10px; height:10px;
+  border-radius:50%; background:var(--c,var(--series-1)); box-shadow:0 0 0 3px var(--surface-1)}
+.tl .d{font-size:12px; color:var(--muted)}
+.tl .t{font-weight:600}
+.tl .x{color:var(--text-2); font-size:14px}
+
+/* --- карточки-выводы --- */
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px}
+.mini{border:1px solid var(--border); border-radius:10px; padding:14px}
+.mini .tag{display:inline-block; font-size:11px; font-weight:600; letter-spacing:.03em;
+  color:var(--surface-1); background:var(--c,var(--series-1)); border-radius:999px; padding:2px 9px; margin-bottom:8px}
+.mini h3{margin:0 0 4px; font-size:14px}
+.mini p{margin:0; font-size:14px; color:var(--text-2)}
+
+/* --- таблица данных под графиком --- */
+details.data{margin-top:12px; font-size:13px}
+details.data summary{cursor:pointer; color:var(--muted); list-style:none}
+details.data summary::-webkit-details-marker{display:none}
+details.data summary::before{content:"▸ "}
+details.data[open] summary::before{content:"▾ "}
+details.data table{margin-top:8px}
+
+/* --- тултип --- */
+#tip{
+  position:fixed; z-index:99; pointer-events:none; opacity:0; transform:translate(-50%,-100%);
+  background:var(--surface-1); color:var(--text-1); border:1px solid var(--border);
+  border-radius:9px; padding:8px 11px; font-size:13px; line-height:1.35;
+  box-shadow:0 6px 24px rgba(0,0,0,.14); white-space:nowrap; transition:opacity .08s;
+}
+#tip b{font-variant-numeric:tabular-nums}
+#tip .k{display:flex; align-items:center; gap:7px}
+#tip .k i{width:9px; height:9px; border-radius:2px; background:var(--c)}
+
+/* --- подвал --- */
+.foot{margin-top:26px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--muted)}
+.foot ul{margin:6px 0 0; padding-left:18px}
+
+/* --- печать A4 --- */
+@page{size:A4; margin:12mm}
+@media print{
+  :root{--page:#fff; --surface-1:#fff; --border:rgba(0,0,0,.18)}
+  body{background:#fff; font-size:11.5pt}
+  .page{max-width:none; padding:0}
+  .themebtn{display:none}
+  .card{break-inside:avoid; page-break-inside:avoid; border:1px solid #ddd}
+  details.data{display:none}
+  .hero .val{font-size:40px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <div>
+      <h1 id="t-title"></h1>
+      <p id="t-sub"></p>
+      <div class="meta" id="t-meta"></div>
+    </div>
+    <button class="themebtn" id="themebtn" type="button">Тёмная тема</button>
+  </header>
+
+  <main class="grid" id="root"></main>
+
+  <footer class="foot" id="t-foot"></footer>
+</div>
+<div id="tip"></div>
+
+<!-- =====================================================================
+     ЕДИНСТВЕННЫЙ РЕДАКТИРУЕМЫЙ БЛОК. Схема данных — в README.md
+     ===================================================================== -->
+<script id="dashboard-data" type="application/json">
+{
+  "meta": {
+    "title": "Рынок винтовых насосов: итоги 2025",
+    "subtitle": "Выручка выросла на 32% при падении средней цены — рост даёт объём, а не цена. Основной риск — концентрация на двух клиентах.",
+    "date": "15.08.2026",
+    "author": "Аналитика",
+    "period": "период: 2021–2025, прогноз 2026",
+    "footer": "Демонстрационные данные. Замените блок dashboard-data своими цифрами."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "label": "Выручка за 2025",
+      "value": 184.6,
+      "dec": 1,
+      "unit": "млн ₽",
+      "delta": { "value": 32.4, "period": "к 2024" },
+      "caption": "Рост обеспечен экспортом: доля внешних рынков поднялась с 18% до 34% за два года.",
+      "note": "Данные управленческого учёта, без НДС."
+    },
+    {
+      "type": "kpis",
+      "items": [
+        { "label": "Отгрузки", "value": 12840, "unit": "шт", "delta": { "value": 18.2, "period": "г/г" }, "spark": [7.2,7.6,8.1,8.0,9.4,9.9,10.2,10.8,11.1,11.9,12.3,12.8] },
+        { "label": "Средняя цена", "value": 14.4, "unit": "тыс ₽", "delta": { "value": -6.1, "period": "г/г", "good": false }, "spark": [16.1,16.0,15.7,15.6,15.2,15.0,14.9,14.8,14.7,14.6,14.5,14.4] },
+        { "label": "Валовая маржа", "value": 27.5, "unit": "%", "delta": { "value": 1.8, "period": "г/г" }, "spark": [24.1,24.6,25.0,25.2,25.8,26.0,26.3,26.6,26.9,27.1,27.3,27.5] },
+        { "label": "Срок поставки", "value": 11, "dec": 0, "unit": "дн", "delta": { "value": -3, "dec": 0, "unit": " дн", "period": "г/г" }, "spark": [18,17,17,16,15,14,14,13,12,12,11,11], "note": "медиана по всем заказам" }
+      ]
+    },
+    {
+      "type": "line",
+      "span": 8,
+      "title": "Выручка растёт четвёртый год подряд",
+      "subtitle": "млн ₽ без НДС; 2026 — прогноз (пунктир)",
+      "unit": "млн ₽",
+      "xlabel": "Год",
+      "x": ["2021","2022","2023","2024","2025","2026"],
+      "series": [
+        { "name": "Выручка", "values": [64.2, 78.9, 106.4, 139.4, 184.6, null] },
+        { "name": "Прогноз", "values": [null, null, null, null, 184.6, 233.0], "forecast": true }
+      ],
+      "note": "Прогноз 2026 — оценка по портфелю заказов на 15.08.2026."
+    },
+    {
+      "type": "donut",
+      "span": 4,
+      "title": "Две трети выручки — четыре сегмента",
+      "unit": "млн ₽",
+      "xlabel": "Сегмент",
+      "center": { "value": "184,6", "label": "млн ₽" },
+      "data": [
+        { "label": "Строительство", "value": 71.4 },
+        { "label": "Промышленность", "value": 48.2 },
+        { "label": "ЖКХ", "value": 33.1 },
+        { "label": "Экспорт (прочее)", "value": 18.7 },
+        { "label": "Прочее", "value": 13.2 }
+      ]
+    },
+    {
+      "type": "bars",
+      "span": 6,
+      "title": "Экспорт обогнал внутренний рынок по приросту",
+      "subtitle": "отгрузки, тыс. шт",
+      "unit": "тыс шт",
+      "xlabel": "Год",
+      "series": [{ "name": "Внутренний рынок" }, { "name": "Экспорт" }],
+      "data": [
+        { "label": "2022", "values": [6.1, 1.2] },
+        { "label": "2023", "values": [7.4, 2.1] },
+        { "label": "2024", "values": [8.2, 3.6] },
+        { "label": "2025", "values": [8.5, 4.3] }
+      ]
+    },
+    {
+      "type": "meters",
+      "span": 6,
+      "title": "Выполнение годового плана",
+      "subtitle": "на 15.08.2026, факт к годовой цели",
+      "unit": "%",
+      "data": [
+        { "label": "Выручка", "value": 68, "max": 100, "status": "good" },
+        { "label": "Новые клиенты", "value": 41, "max": 100, "status": "warning", "note": "отставание 18 п.п. от графика" },
+        { "label": "Загрузка производства", "value": 92, "max": 100, "status": "good" },
+        { "label": "Снижение брака", "value": 23, "max": 100, "status": "critical", "note": "цель года под угрозой" }
+      ]
+    },
+    {
+      "type": "table",
+      "span": 12,
+      "title": "Топ-5 клиентов",
+      "subtitle": "выручка и доля в портфеле",
+      "columns": ["Клиент", "Выручка, млн ₽", "Доля, %", "Динамика г/г, %"],
+      "rows": [
+        ["Клиент A", 44.2, 23.9, 41.0],
+        ["Клиент B", 31.8, 17.2, 12.4],
+        ["Клиент C", 19.6, 10.6, -4.2],
+        ["Клиент D", 14.1, 7.6, 66.0],
+        ["Клиент E", 11.3, 6.1, 3.8]
+      ],
+      "note": "Концентрация: два клиента дают 41% выручки — ключевой риск портфеля."
+    },
+    {
+      "type": "cards",
+      "span": 12,
+      "title": "Выводы и следующие шаги",
+      "data": [
+        { "tag": "Возможность", "title": "Экспорт", "text": "Прирост 19% г/г при марже выше внутренней на 4 п.п. Приоритет — дистрибьюторы в двух новых странах.", "status": "good" },
+        { "tag": "Риск", "title": "Концентрация клиентов", "text": "41% выручки на двух клиентах. Цель на год — снизить долю топ-2 до 30%.", "status": "critical" },
+        { "tag": "Наблюдать", "title": "Средняя цена", "text": "Падает пятый квартал. Пока компенсируется объёмом, но маржа перестанет расти при -10%.", "status": "warning" }
+      ]
+    },
+    {
+      "type": "timeline",
+      "span": 12,
+      "title": "План на ближайшие месяцы",
+      "data": [
+        { "date": "Сентябрь 2026", "title": "Запуск второй линии", "text": "+30% к мощности; закрывает дефицит по срокам поставки.", "status": "good" },
+        { "date": "Октябрь 2026", "title": "Дистрибьюторское соглашение", "text": "Подписание в двух приоритетных странах." },
+        { "date": "Декабрь 2026", "title": "Пересмотр прайса", "text": "Индексация под новую себестоимость.", "status": "warning" }
+      ]
+    }
+  ],
+  "sources": [
+    "Управленческий учёт компании, выгрузка на 15.08.2026",
+    "Портфель заказов (CRM), выгрузка на 15.08.2026"
+  ]
+}
+</script>
+
+<script>
+"use strict";
+/* ========================= ДВИЖОК (не редактируется) ========================= */
+const NS = "http://www.w3.org/2000/svg";
+const D  = JSON.parse(document.getElementById("dashboard-data").textContent);
+const root = document.getElementById("root");
+const tip  = document.getElementById("tip");
+
+/* --- утилиты --- */
+const svgEl = (t, a = {}) => { const e = document.createElementNS(NS, t);
+  for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]); return e; };
+const h = (t, a = {}, html) => { const e = document.createElement(t);
+  for (const k in a) k === "style" ? e.setAttribute("style", a[k]) : (e[k] = a[k]);
+  if (html != null) e.innerHTML = html; return e; };
+const cvar = i => `var(--series-${((i % 8) + 8) % 8 + 1})`;
+const STATUS = { good:"var(--good)", warning:"var(--warning)", serious:"var(--serious)", critical:"var(--critical)" };
+
+function num(v, dec) {
+  if (v == null || isNaN(v)) return "—";
+  const a = Math.abs(v);
+  if (dec == null) dec = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 2;
+  return v.toLocaleString("ru-RU", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+const withUnit = (v, u, dec) => num(v, dec) + (u ? " " + u : "");
+
+function ticks(max, min = 0, count = 4) {
+  const span = (max - min) || 1, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].find(m => m * mag >= raw - 1e-9) * mag;
+  const out = []; for (let v = Math.floor(min / step) * step; v <= max + step * .001; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function roundedTop(x, y, w, hh, r) {
+  r = Math.max(0, Math.min(r, w / 2, hh));
+  return `M${x},${y + hh}L${x},${y + r}Q${x},${y} ${x + r},${y}L${x + w - r},${y}Q${x + w},${y} ${x + w},${y + r}L${x + w},${y + hh}Z`;
+}
+function showTip(html, e) { tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = e.clientX + "px"; tip.style.top = (e.clientY - 12) + "px"; }
+const hideTip = () => { tip.style.opacity = 0; };
+
+/* таблица данных под каждым графиком (доступность + печать значений) */
+function dataTable(cols, rows) {
+  const d = h("details", { className: "data" });
+  d.appendChild(h("summary", {}, "Таблица данных"));
+  const w = h("div", { className: "wrap-x" }), t = h("table");
+  t.appendChild(h("thead", {}, "<tr>" + cols.map((c, i) =>
+    `<th class="${i ? "num" : ""}">${c}</th>`).join("") + "</tr>"));
+  t.appendChild(h("tbody", {}, rows.map(r => "<tr>" + r.map((c, i) =>
+    `<td class="${i ? "num" : ""}">${c}</td>`).join("") + "</tr>").join("")));
+  w.appendChild(t); d.appendChild(w); return d;
+}
+function legend(names) {
+  if (names.length < 2) return null;                   // один ряд — легенда не нужна
+  const l = h("div", { className: "legend" });
+  names.forEach((n, i) => l.appendChild(h("span", { style: `--c:${cvar(i)}` }, `<i></i>${n}`)));
+  return l;
+}
+function cardShell(b) {
+  const c = h("section", { className: "card " + ("span-" + (b.span || 12)) });
+  if (b.title) c.appendChild(h("h2", {}, b.title));
+  if (b.subtitle) c.appendChild(h("p", { className: "sub" }, b.subtitle));
+  return c;
+}
+const finish = (c, b) => { if (b.note) c.appendChild(h("p", { className: "note" }, b.note)); return c; };
+
+/* ------------------------------ HERO ------------------------------ */
+function hero(b) {
+  const c = h("section", { className: "card span-12" }), w = h("div", { className: "hero" });
+  if (b.label) w.appendChild(h("div", { className: "label" }, b.label));
+  w.appendChild(h("div", { className: "val" },
+    (typeof b.value === "number" ? num(b.value, b.dec) : b.value) +
+    (b.unit ? `<span class="unit">${b.unit}</span>` : "")));
+  if (b.delta) w.appendChild(deltaEl(b.delta));
+  if (b.caption) w.appendChild(h("div", { className: "cap" }, b.caption));
+  c.appendChild(w); return finish(c, b);
+}
+function deltaEl(d) {
+  const dir = d.dir || (d.value > 0 ? "up" : d.value < 0 ? "down" : "flat");
+  const sign = d.value > 0 ? "↑ +" : d.value < 0 ? "↓ " : "→ ";
+  const good = d.good === false ? { up: "down", down: "up", flat: "flat" }[dir] : dir;
+  return h("span", { className: "delta " + good },
+    `${sign}${num(Math.abs(d.value), d.dec)}${d.unit || "%"}` +
+    (d.period ? ` <span class="per">${d.period}</span>` : ""));
+}
+
+/* ------------------------------ KPI ------------------------------ */
+function kpis(b) {
+  const frag = document.createDocumentFragment();
+  b.items.forEach((k, i) => {
+    const span = b.span || (b.items.length >= 4 ? 3 : 4);
+    const c = h("section", { className: `card kpi span-${span}` });
+    c.appendChild(h("div", { className: "label" }, k.label));
+    c.appendChild(h("div", { className: "val" },
+      (typeof k.value === "number" ? num(k.value, k.dec) : k.value) +
+      (k.unit ? `<span class="unit">${k.unit}</span>` : "")));
+    const row = h("div", { className: "row" });
+    if (k.delta) row.appendChild(deltaEl(k.delta));
+    if (k.spark && k.spark.length > 1) row.appendChild(sparkline(k.spark, i));
+    c.appendChild(row);
+    if (k.note) c.appendChild(h("p", { className: "note" }, k.note));
+    frag.appendChild(c);
+  });
+  return frag;
+}
+function sparkline(vals, idx) {
+  const W = 120, H = 26, mn = Math.min(...vals), mx = Math.max(...vals), sp = (mx - mn) || 1;
+  const X = i => i * (W - 6) / (vals.length - 1) + 3, Y = v => H - 4 - (v - mn) / sp * (H - 8);
+  const s = svgEl("svg", { class: "spark", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" });
+  s.appendChild(svgEl("path", { class: "lin", style: `--c:${cvar(idx)}`,
+    d: vals.map((v, i) => (i ? "L" : "M") + X(i) + "," + Y(v)).join("") }));
+  s.appendChild(svgEl("circle", { class: "dot", style: `--c:${cvar(idx)}`,
+    cx: X(vals.length - 1), cy: Y(vals[vals.length - 1]), r: 3.5 }));
+  return s;
+}
+
+/* --------------------------- СТОЛБЦЫ --------------------------- */
+function bars(b) {
+  const c = cardShell(b), names = b.series.map(s => s.name), lg = legend(names);
+  if (lg) c.appendChild(lg);
+  const W = 680, H = 300, P = { l: 46, r: 14, t: 14, b: 36 };
+  const pw = W - P.l - P.r, ph = H - P.t - P.b;
+  const cats = b.data.map(d => d.label);
+  const maxV = Math.max(...b.data.flatMap(d => d.values), 0);
+  const tk = ticks(maxV), top = tk[tk.length - 1] || 1;
+  const Y = v => P.t + ph - v / top * ph;
+  const s = svgEl("svg", { class: "chart", viewBox: `0 0 ${W} ${H}` });
+
+  tk.forEach(t => { s.appendChild(svgEl("line", { class: "gridline", x1: P.l, x2: W - P.r, y1: Y(t), y2: Y(t) }));
+    const lab = svgEl("text", { class: "tick", x: P.l - 8, y: Y(t) + 4, "text-anchor": "end" });
+    lab.textContent = num(t, 0); s.appendChild(lab); });
+  s.appendChild(svgEl("line", { class: "baseline", x1: P.l, x2: W - P.r, y1: Y(0), y2: Y(0) }));
+
+  const band = pw / cats.length, m = b.series.length;
+  const bw = Math.max(6, Math.min(24, (band - 18) / m - 2));
+  b.data.forEach((d, ci) => {
+    const gx = P.l + band * ci + (band - (bw * m + 2 * (m - 1))) / 2;
+    d.values.forEach((v, si) => {
+      const x = gx + si * (bw + 2), y = Y(v), hh = Y(0) - y;
+      s.appendChild(svgEl("path", { class: "mark", style: `--c:${cvar(si)}`, d: roundedTop(x, y, bw, hh, 4) }));
+    });
+    const lab = svgEl("text", { class: "cat", x: P.l + band * ci + band / 2, y: H - 12, "text-anchor": "middle" });
+    lab.textContent = d.label; s.appendChild(lab);
+    const hit = svgEl("rect", { class: "hit", x: P.l + band * ci, y: P.t, width: band, height: ph });
+    hit.addEventListener("mousemove", e => showTip(
+      `<b>${d.label}</b><br>` + d.values.map((v, si) =>
+        `<span class="k" style="--c:${cvar(si)}"><i></i>${m > 1 ? names[si] + ": " : ""}<b>${withUnit(v, b.unit)}</b></span>`).join(""), e));
+    hit.addEventListener("mouseleave", hideTip);
+    s.appendChild(hit);
+  });
+  c.appendChild(s);
+  c.appendChild(dataTable([b.xlabel || "Категория", ...names],
+    b.data.map(d => [d.label, ...d.values.map(v => withUnit(v, b.unit))])));
+  return finish(c, b);
+}
+
+/* ----------------------- ЛИНИЯ / ОБЛАСТЬ ----------------------- */
+function line(b) {
+  const c = cardShell(b), names = b.series.map(s => s.name), lg = legend(names);
+  if (lg) c.appendChild(lg);
+  const W = 680, H = 300, P = { l: 46, r: 58, t: 14, b: 34 };
+  const pw = W - P.l - P.r, ph = H - P.t - P.b, n = b.x.length;
+  const all = b.series.flatMap(s => s.values.filter(v => v != null));
+  const tk = ticks(Math.max(...all), b.zero === false ? Math.min(...all) : 0);
+  const lo = tk[0], hi = tk[tk.length - 1];
+  const X = i => P.l + (n === 1 ? pw / 2 : i * pw / (n - 1));
+  const Y = v => P.t + ph - (v - lo) / ((hi - lo) || 1) * ph;
+  const s = svgEl("svg", { class: "chart", viewBox: `0 0 ${W} ${H}` });
+
+  tk.forEach(t => { s.appendChild(svgEl("line", { class: "gridline", x1: P.l, x2: W - P.r, y1: Y(t), y2: Y(t) }));
+    const lab = svgEl("text", { class: "tick", x: P.l - 8, y: Y(t) + 4, "text-anchor": "end" });
+    lab.textContent = num(t, 0); s.appendChild(lab); });
+
+  b.series.forEach((ser, si) => {
+    const pts = ser.values.map((v, i) => v == null ? null : [X(i), Y(v)]).filter(Boolean);
+    if (!pts.length) return;
+    const dAttr = pts.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join("");
+    if (b.area !== false && b.series.length === 1)
+      s.appendChild(svgEl("path", { class: "area", style: `--c:${cvar(si)}`,
+        d: dAttr + `L${pts[pts.length - 1][0]},${Y(lo)}L${pts[0][0]},${Y(lo)}Z` }));
+    s.appendChild(svgEl("path", { class: "lin", style: `--c:${cvar(si)}`, d: dAttr,
+      "stroke-dasharray": ser.forecast ? "5 4" : null }));
+    const last = pts[pts.length - 1];
+    s.appendChild(svgEl("circle", { class: "dot", style: `--c:${cvar(si)}`, cx: last[0], cy: last[1], r: 4 }));
+    const lv = ser.values.filter(v => v != null).pop();
+    const lab = svgEl("text", { class: "vlab", x: last[0] + 9, y: last[1] + 4 });
+    lab.textContent = num(lv, b.dec); s.appendChild(lab);      // подпись только у конца ряда
+  });
+
+  b.x.forEach((xx, i) => { if (n > 8 && i % Math.ceil(n / 8)) return;
+    const lab = svgEl("text", { class: "cat", x: X(i), y: H - 12, "text-anchor": "middle" });
+    lab.textContent = xx; s.appendChild(lab); });
+
+  const cross = svgEl("line", { class: "cross", y1: P.t, y2: P.t + ph, opacity: 0 });
+  s.appendChild(cross);
+  const hit = svgEl("rect", { class: "hit", x: P.l, y: P.t, width: pw, height: ph });
+  hit.addEventListener("mousemove", e => {
+    const pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const lx = pt.matrixTransform(s.getScreenCTM().inverse()).x;
+    const i = Math.max(0, Math.min(n - 1, Math.round((lx - P.l) / (pw / Math.max(1, n - 1)))));
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("opacity", 1);
+    showTip(`<b>${b.x[i]}</b><br>` + b.series.map((ser, si) => ser.values[i] == null ? "" :
+      `<span class="k" style="--c:${cvar(si)}"><i></i>${b.series.length > 1 ? ser.name + ": " : ""}<b>${withUnit(ser.values[i], b.unit, b.dec)}</b></span>`).join(""), e);
+  });
+  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("opacity", 0); });
+  s.appendChild(hit);
+  c.appendChild(s);
+  c.appendChild(dataTable([b.xlabel || "Период", ...names],
+    b.x.map((xx, i) => [xx, ...b.series.map(ser => ser.values[i] == null ? "—" : withUnit(ser.values[i], b.unit, b.dec))])));
+  return finish(c, b);
+}
+
+/* ------------------------------ КОЛЬЦО ------------------------------ */
+function donut(b) {
+  const c = cardShell(b);
+  const names = b.data.map(d => d.label), lg = legend(names.length > 1 ? names : ["", ""]);
+  const W = 320, H = 240, cx = W / 2, cy = H / 2, R = 96, th = 26;
+  const total = b.data.reduce((a, d) => a + d.value, 0) || 1;
+  const s = svgEl("svg", { class: "chart", viewBox: `0 0 ${W} ${H}` });
+  const pad = 2 / R;                                   // 2px-разрыв цветом поверхности
+  let a0 = -Math.PI / 2;
+  b.data.forEach((d, i) => {
+    const sweep = d.value / total * Math.PI * 2, a1 = a0 + sweep;
+    const s0 = a0 + pad / 2, s1 = a1 - pad / 2;
+    if (s1 > s0) {
+      const p = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      const [x0, y0] = p(R, s0), [x1, y1] = p(R, s1), [x2, y2] = p(R - th, s1), [x3, y3] = p(R - th, s0);
+      const big = sweep - pad > Math.PI ? 1 : 0;
+      const path = svgEl("path", { class: "mark", style: `--c:${cvar(i)}`,
+        d: `M${x0},${y0}A${R},${R} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${R - th},${R - th} 0 ${big} 0 ${x3},${y3}Z` });
+      path.addEventListener("mousemove", e => showTip(
+        `<span class="k" style="--c:${cvar(i)}"><i></i>${d.label}: <b>${withUnit(d.value, b.unit)}</b> · ${num(d.value / total * 100, 1)}%</span>`, e));
+      path.addEventListener("mouseleave", hideTip);
+      s.appendChild(path);
+    }
+    a0 = a1;
+  });
+  if (b.center) {
+    const v = svgEl("text", { x: cx, y: cy + 2, "text-anchor": "middle", class: "vlab", "font-size": 26 });
+    v.textContent = b.center.value; s.appendChild(v);
+    const l = svgEl("text", { x: cx, y: cy + 22, "text-anchor": "middle", class: "cat" });
+    l.textContent = b.center.label; s.appendChild(l);
+  }
+  if (names.length > 1) c.appendChild(legend(names));
+  c.appendChild(s);
+  c.appendChild(dataTable([b.xlabel || "Сегмент", b.unit || "Значение", "Доля"],
+    b.data.map(d => [d.label, withUnit(d.value, b.unit), num(d.value / total * 100, 1) + "%"])));
+  return finish(c, b);
+}
+
+/* ------------------------------ ШКАЛЫ ------------------------------ */
+function meters(b) {
+  const c = cardShell(b);
+  b.data.forEach((m, i) => {
+    const col = m.status ? STATUS[m.status] : cvar(i);
+    const pct = Math.max(0, Math.min(100, m.value / (m.max || 100) * 100));
+    const w = h("div", { className: "meter", style: `--c:${col}` });
+    w.appendChild(h("div", { className: "top" },
+      `<span class="st"><i></i>${m.label}</span><b>${withUnit(m.value, b.unit)}${m.max ? " / " + withUnit(m.max, b.unit) : ""}</b>`));
+    const tr = h("div", { className: "track" });
+    tr.appendChild(h("div", { className: "fill", style: `width:${pct}%` }));
+    w.appendChild(tr);
+    if (m.note) w.appendChild(h("p", { className: "note" }, m.note));
+    c.appendChild(w);
+  });
+  return finish(c, b);
+}
+
+/* ------------------------------ ТАБЛИЦА ------------------------------ */
+function table(b) {
+  const c = cardShell(b), w = h("div", { className: "wrap-x" }), t = h("table");
+  t.appendChild(h("thead", {}, "<tr>" + b.columns.map((col, i) =>
+    `<th class="${i ? "num" : ""}">${col}</th>`).join("") + "</tr>"));
+  t.appendChild(h("tbody", {}, b.rows.map(r => "<tr>" + r.map((v, i) =>
+    `<td class="${i ? "num" : ""}">${typeof v === "number" ? num(v) : v}</td>`).join("") + "</tr>").join("")));
+  w.appendChild(t); c.appendChild(w); return finish(c, b);
+}
+
+/* ----------------------------- ТАЙМЛАЙН ----------------------------- */
+function timeline(b) {
+  const c = cardShell(b), ul = h("ul", { className: "tl" });
+  b.data.forEach((e, i) => {
+    const li = h("li", { style: `--c:${e.status ? STATUS[e.status] : cvar(0)}` });
+    li.appendChild(h("div", { className: "d" }, e.date));
+    li.appendChild(h("div", { className: "t" }, e.title));
+    if (e.text) li.appendChild(h("div", { className: "x" }, e.text));
+    ul.appendChild(li);
+  });
+  c.appendChild(ul); return finish(c, b);
+}
+
+/* --------------------------- КАРТОЧКИ / ТЕКСТ --------------------------- */
+function cards(b) {
+  const c = cardShell(b), g = h("div", { className: "cards" });
+  b.data.forEach((x, i) => {
+    const m = h("div", { className: "mini", style: `--c:${x.status ? STATUS[x.status] : cvar(i)}` });
+    if (x.tag) m.appendChild(h("span", { className: "tag" }, x.tag));
+    if (x.title) m.appendChild(h("h3", {}, x.title));
+    if (x.text) m.appendChild(h("p", {}, x.text));
+    g.appendChild(m);
+  });
+  c.appendChild(g); return finish(c, b);
+}
+function textBlock(b) { const c = cardShell(b); c.appendChild(h("div", {}, b.html || "")); return finish(c, b); }
+
+/* ------------------------------ СБОРКА ------------------------------ */
+const R = { hero, kpis, bars, line, donut, meters, table, timeline, cards, text: textBlock };
+
+document.getElementById("t-title").textContent = D.meta.title || "Дашборд";
+document.title = D.meta.title || "Дашборд";
+document.getElementById("t-sub").textContent = D.meta.subtitle || "";
+document.getElementById("t-meta").textContent =
+  [D.meta.date, D.meta.author, D.meta.period].filter(Boolean).join(" · ");
+
+(D.blocks || []).forEach(b => {
+  const fn = R[b.type];
+  if (!fn) { console.warn("Неизвестный тип блока:", b.type); return; }
+  root.appendChild(fn(b));
+});
+
+const foot = document.getElementById("t-foot");
+if (D.sources && D.sources.length)
+  foot.appendChild(h("div", {}, "Источники:<ul>" + D.sources.map(s => `<li>${s}</li>`).join("") + "</ul>"));
+if (D.meta.footer) foot.appendChild(h("div", { style: "margin-top:8px" }, D.meta.footer));
+
+/* тема */
+const btn = document.getElementById("themebtn");
+const setTheme = t => { document.documentElement.setAttribute("data-theme", t);
+  btn.textContent = t === "dark" ? "Светлая тема" : "Тёмная тема"; };
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+btn.addEventListener("click", () =>
+  setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+</script>
+
+</body>
+</html>
